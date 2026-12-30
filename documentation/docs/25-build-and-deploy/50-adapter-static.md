@@ -21,8 +21,7 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter({
-				// default options are shown. On some platforms
-				// these options are set automatically — see below
+				// default options are shown
 				pages: 'build',
 				assets: 'build',
 				fallback: undefined,
@@ -48,30 +47,6 @@ export const prerender = true;
 
 > [!NOTE] You must ensure SvelteKit's [`ssr`](page-options#ssr) option isn't set to `false`. Otherwise, prerendering will save an empty 'shell' page instead of the fully rendered content.
 
-## Zero-config support
-
-Some platforms have zero-config support (more to come in future):
-
-- [Vercel](https://vercel.com)
-
-On these platforms, you should omit the adapter options so that `adapter-static` can provide the optimal configuration:
-
-```js
-// @errors: 2307
-/// file: vite.config.js
-import adapter from '@sveltejs/adapter-static';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-	plugins: [
-		sveltekit({
-			adapter: adapter(---{...}---)
-		})
-	]
-});
-```
-
 ## Options
 
 ### pages
@@ -95,6 +70,21 @@ If `true`, precompresses files with brotli and gzip. This will generate `.br` an
 ### strict
 
 By default, `adapter-static` checks that either all pages and endpoints (if any) of your app were prerendered, or you have the `fallback` option set. This check exists to prevent you from accidentally publishing an app where some parts of it are not accessible, because they are not contained in the final output. If you know this is ok (for example when a certain page only exists conditionally), you can set `strict` to `false` to turn off this check.
+
+## Vercel
+
+To deploy a fully prerendered app to [Vercel](https://vercel.com) without a function, add a `vercel.json` file to the root of your project:
+
+```json
+/// file: vercel.json
+{
+	"outputDirectory": "build",
+	"cleanUrls": true,
+	"trailingSlash": false
+}
+```
+
+If your app uses `trailingSlash: 'always'`, set `trailingSlash` to `true` here as well. This applies to the whole site, so all your pages need to use the same value.
 
 ## GitHub Pages
 
